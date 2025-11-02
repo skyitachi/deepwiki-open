@@ -59,6 +59,7 @@ async def handle_websocket_chat(websocket: WebSocket):
     try:
         # Receive and parse the request data
         request_data = await websocket.receive_json()
+        logger.debug(f"Received request: {request_data}")
         request = ChatCompletionRequest(**request_data)
 
         # Check if request contains very large input
@@ -470,7 +471,7 @@ This file contains...
                 model_kwargs=model_kwargs,
                 model_type=ModelType.LLM
             )
-        elif request.provider == "openai":
+        elif request.provider == "openai" or request.provider == "siliconflow":
             logger.info(f"Using Openai protocol with model: {request.model}")
 
             # Check if an API key is set for Openai
@@ -568,7 +569,7 @@ This file contains...
                     await websocket.send_text(error_msg)
                     # Close the WebSocket connection after sending the error message
                     await websocket.close()
-            elif request.provider == "openai":
+            elif request.provider == "openai" or request.provider == "siliconflow":
                 try:
                     # Get the response and handle it properly using the previously created api_kwargs
                     logger.info("Making Openai API call")
@@ -623,6 +624,8 @@ This file contains...
                 await websocket.close()
 
         except Exception as e_outer:
+            import traceback
+            traceback.print_exc()
             logger.error(f"Error in streaming response: {str(e_outer)}")
             error_message = str(e_outer)
 
@@ -761,6 +764,9 @@ This file contains...
     except WebSocketDisconnect:
         logger.info("WebSocket disconnected")
     except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.error(f"Error with WebSocket connection: {str(e)}")
         logger.error(f"Error in WebSocket handler: {str(e)}")
         try:
             await websocket.send_text(f"Error: {str(e)}")

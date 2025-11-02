@@ -101,6 +101,8 @@ export default function ConfigurationModal({
   // Show token section state
   const [showTokenSection, setShowTokenSection] = useState(false);
 
+  console.log("provider: ", provider);
+
   if (!isOpen) return null;
 
   return (

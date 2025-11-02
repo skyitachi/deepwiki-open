@@ -86,6 +86,7 @@ export default function Home() {
       if (cachedConfigs) {
         const configs = JSON.parse(cachedConfigs);
         const config = configs[repoUrl.trim()];
+        console.log("local config: ", config);
         if (config) {
           setSelectedLanguage(config.selectedLanguage || language);
           setIsComprehensiveView(config.isComprehensiveView === undefined ? true : config.isComprehensiveView);

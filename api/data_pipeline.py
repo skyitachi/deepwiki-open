@@ -1,21 +1,22 @@
-import adalflow as adal
-from adalflow.core.types import Document, List
-from adalflow.components.data_process import TextSplitter, ToEmbeddings
-import os
-import subprocess
-import json
-import tiktoken
-import logging
 import base64
 import glob
-from adalflow.utils import get_adalflow_default_root_path
-from adalflow.core.db import LocalDB
-from api.config import configs, DEFAULT_EXCLUDED_DIRS, DEFAULT_EXCLUDED_FILES
-from api.ollama_patch import OllamaDocumentProcessor
+import json
+import logging
+import os
+import subprocess
 from urllib.parse import urlparse, urlunparse, quote
+
+import adalflow as adal
 import requests
+import tiktoken
+from adalflow.components.data_process import TextSplitter, ToEmbeddings
+from adalflow.core.db import LocalDB
+from adalflow.core.types import Document, List
+from adalflow.utils import get_adalflow_default_root_path
 from requests.exceptions import RequestException
 
+from api.config import configs, DEFAULT_EXCLUDED_DIRS, DEFAULT_EXCLUDED_FILES
+from api.ollama_patch import OllamaDocumentProcessor
 from api.tools.embedder import get_embedder
 
 # Configure logging
@@ -82,9 +83,11 @@ def download_repo(repo_url: str, local_path: str, repo_type: str = None, access_
     try:
         # Check if Git is installed
         logger.info(f"Preparing to clone repository to {local_path}")
+        env = os.environ.copy()
         subprocess.run(
             ["git", "--version"],
             check=True,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
@@ -429,11 +432,14 @@ def transform_documents_and_save_to_db(
                                            If None, will be determined from configuration.
     """
     # Get the data transformer
+    logger.info(f"embedder_type is {embedder_type}")
     data_transformer = prepare_data_pipeline(embedder_type, is_ollama_embedder)
+
 
     # Save the documents to a local database
     db = LocalDB()
     db.register_transformer(transformer=data_transformer, key="split_and_embed")
+    logger.info(f"raw documents: {len(documents)}")
     db.load(documents)
     db.transform(key="split_and_embed")
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
@@ -734,6 +740,8 @@ class DatabaseManager:
             List[Document]: List of Document objects
         """
         # Handle backward compatibility
+        print("Preparing database...", embedder_type)
+        self.repo_url_or_path = repo_url_or_path
         if embedder_type is None and is_ollama_embedder is not None:
             embedder_type = 'ollama' if is_ollama_embedder else None
         
@@ -836,6 +844,7 @@ class DatabaseManager:
             List[Document]: List of Document objects
         """
         # Handle backward compatibility
+        logger.info(f"preparing index... embedder_type={embedder_type}")
         if embedder_type is None and is_ollama_embedder is not None:
             embedder_type = 'ollama' if is_ollama_embedder else None
         # check the database

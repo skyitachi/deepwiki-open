@@ -1,10 +1,19 @@
 {
   "embedder": {
     "client_class": "OpenAIClient",
+    "batch_size": 100,
+    "model_kwargs": {
+      "model": "Qwen/Qwen3-Embedding-4B",
+      "dimensions": 2560,
+      "encoding_format": "float"
+    }
+  },
+  "embedder_siliconflow": {
+    "client_class": "OpenAIClient",
     "batch_size": 500,
     "model_kwargs": {
-      "model": "text-embedding-3-small",
-      "dimensions": 256,
+      "model": "Qwen/Qwen3-Embedding-4B",
+      "dimensions": 2560,
       "encoding_format": "float"
     }
   },

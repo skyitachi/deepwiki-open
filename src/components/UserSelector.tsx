@@ -79,6 +79,8 @@ export default function UserSelector({
   const [showDefaultDirs, setShowDefaultDirs] = useState(false);
   const [showDefaultFiles, setShowDefaultFiles] = useState(false);
 
+  console.log("modelConfig: ", modelConfig);
+
   // Fetch model configurations from the backend
   useEffect(() => {
     const fetchModelConfig = async () => {
